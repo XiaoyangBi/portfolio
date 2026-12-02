@@ -3,29 +3,26 @@
  * [OUTPUT]: cosmo 主题的设计 token、排版原子类、页眉页脚与按钮样式
  * [POS]: themes/cosmo/styles 的地基。home.css 与 doc.css 只使用这里定义的 token。
  *        全部选择器挂在 :root[data-surface='cosmo'] 或 .cz- 前缀下，与 evidentfolio 原主题互不干扰。
- *        视觉参考 cosmo-ai.cn：纸白底、细宋体标题、等宽编号、黑色胶囊主按钮、下划线次按钮。
+ *        排版：正文与标题统一无衬线；等宽字体只用于数字、日期与编号这三类点缀。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
 /* ────────────────────────── Token ────────────────────────── */
 
 :root[data-surface='cosmo'] {
-  --cz-paper: #fafaf8;
-  --cz-ink: #1d1d1f;
-  --cz-ink-2: #48484c;
-  --cz-muted: #8a8a8e;
-  --cz-faint: #b9b9bd;
-  --cz-ghost: #c9c9cc;
-  --cz-line: rgb(29 29 31 / 8%);
+  --cz-paper: #ffffff;
+  --cz-ink: #16161a;
+  --cz-ink-2: #3b3b42;
+  --cz-muted: #6c6c74;
+  --cz-faint: #9c9ca4;
+  --cz-ghost: #c6c6cc;
+  --cz-line: rgb(20 20 24 / 9%);
+  --cz-line-strong: rgb(20 20 24 / 18%);
   --cz-brand: #16b0ea;
-  --cz-night-bg: #0b0d10;
-  --cz-night-ink: #f2f2f0;
-  --cz-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
-  --cz-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --cz-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --cz-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --cz-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --cz-gutter: clamp(24px, 6vw, 112px);
   --cz-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --night: 0;
   color-scheme: light;
   background: var(--cz-paper);
   scroll-behavior: auto;
@@ -35,13 +32,13 @@
   margin: 0;
   background: var(--cz-paper);
   color: var(--cz-ink);
-  font: 16px/1.8 var(--cz-sans);
+  font: 16px/1.75 var(--cz-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-:root[data-surface='cosmo'] ::selection { background: rgb(22 176 234 / 18%); color: inherit; }
+:root[data-surface='cosmo'] ::selection { background: rgb(22 176 234 / 16%); color: inherit; }
 :root[data-surface='cosmo'] :focus-visible { outline: 1.5px solid var(--cz-brand); outline-offset: 4px; border-radius: 4px; }
 
 /* 重置用 :where 归零特异度，组件类名无需 !important 即可设置外边距 */
@@ -50,30 +47,16 @@
 .cz-shell { position: relative; min-height: 100vh; }
 :where(.cz-shell) a { color: inherit; text-decoration: none; }
 :where(.cz-shell) :where(p, h1, h2, h3, ol, ul, dl, figure, blockquote) { margin: 0; }
-:where(.cz-shell) :where(h1, h2, h3) { font-weight: 300; }
+:where(.cz-shell) :where(h1, h2, h3, h4) { font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
 :where(.cz-shell) img { display: block; max-width: 100%; }
 .cz-main { position: relative; z-index: 2; }
 
 /* ────────────────────────── 排版原子 ────────────────────────── */
 
-.cz-serif { font-family: var(--cz-serif); font-weight: 300; letter-spacing: -0.005em; }
+.cz-heading { font-family: var(--cz-sans); font-weight: 600; letter-spacing: -0.01em; }
 .cz-mono { font-family: var(--cz-mono); }
-.cz-line { display: block; white-space: nowrap; }
 .cz-eyebrow, .cz-index, .cz-meta { color: var(--cz-muted); font: 12px/1.6 var(--cz-mono); letter-spacing: 0.14em; }
 .cz-meta { letter-spacing: 0.06em; }
-
-/* ────────────────────────── 夜幕与星空 ────────────────────────── */
-
-.cz-night {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: var(--cz-night-bg);
-  /* 底色比文字更快压暗：过渡期文字仍在淡入时，背景已接近夜色，保证浅字对比度 */
-  opacity: clamp(0, calc(var(--night) * 1.35), 1);
-  pointer-events: none;
-}
-.cz-stage { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; pointer-events: none; }
 
 /* ────────────────────────── 页眉 ────────────────────────── */
 
@@ -84,35 +67,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 26px var(--cz-gutter);
+  padding: 24px var(--cz-gutter);
   color: var(--cz-ink);
   pointer-events: none;
   transition: color 0.5s var(--cz-ease), background-color 0.5s var(--cz-ease), opacity 0.4s var(--cz-ease);
 }
 .cz-top.is-hidden { opacity: 0; pointer-events: none; }
 .cz-top a { pointer-events: auto; }
-.cz-top.is-solid { background: linear-gradient(var(--cz-paper) 55%, rgb(250 250 248 / 0%)); }
-.cz-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: 0.02em; }
-.cz-brand__mark {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--cz-ink);
-  color: var(--cz-paper);
-  font: 11px/1 var(--cz-serif);
-  transition: background 0.5s var(--cz-ease), color 0.5s var(--cz-ease);
-}
-.cz-top nav { display: flex; gap: clamp(18px, 2.4vw, 36px); font-size: 13px; }
+.cz-top.is-solid { background: linear-gradient(var(--cz-paper) 55%, rgb(255 255 255 / 0%)); }
+.cz-top nav { display: flex; gap: clamp(18px, 2.4vw, 34px); font-size: 13px; }
 .cz-top nav a { color: var(--cz-muted); transition: color 0.3s; }
 .cz-top nav a:hover, .cz-top nav a.router-link-exact-active { color: var(--cz-ink); }
 .cz-top nav .cz-top__contact { color: var(--cz-ink); }
-
-:root.is-night .cz-top { color: var(--cz-night-ink); }
-:root.is-night .cz-top nav a { color: rgb(242 242 240 / 55%); }
-:root.is-night .cz-top nav a:hover, :root.is-night .cz-top nav .cz-top__contact { color: var(--cz-night-ink); }
-:root.is-night .cz-brand__mark { background: var(--cz-night-ink); color: var(--cz-night-bg); }
 
 /* ────────────────────────── 按钮 ────────────────────────── */
 
@@ -120,7 +86,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 15px 28px;
+  padding: 14px 26px;
   border-radius: 999px;
   background: var(--cz-ink);
   color: var(--cz-paper) !important;
@@ -158,7 +124,7 @@
 .cz-foot nav { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 .cz-foot a:hover { color: var(--cz-ink); }
 .cz-foot__contact { display: grid; gap: 4px; text-align: right; }
-.cz-foot__contact strong { color: var(--cz-ink); font-size: 13px; font-weight: 400; }
+.cz-foot__contact strong { color: var(--cz-ink); font-size: 13px; font-weight: 600; }
 
 /* ────────────────────────── 动效偏好 ────────────────────────── */
 
@@ -167,7 +133,7 @@
 }
 
 @media (max-width: 760px) {
-  .cz-top { padding: 20px var(--cz-gutter); }
+  .cz-top { padding: 18px var(--cz-gutter); }
   .cz-top nav a:not(.cz-top__keep) { display: none; }
   .cz-foot__contact { text-align: left; }
 }

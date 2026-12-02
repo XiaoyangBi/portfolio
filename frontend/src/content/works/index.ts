@@ -10,7 +10,7 @@ import { agentBenchmark } from './agent-benchmark'
 import { insightflow } from './insightflow'
 import { yushengsheng } from './yushengsheng'
 import { contentPipeline } from './content-pipeline'
-import { jingzhun } from './jingzhun'
+import { buildDevBot } from './builddev-bot'
 import { personalMemory, secondBrain } from './memory'
 import { dshPlugins } from './dsh-plugins'
 import { campusClubMatch, workstation } from './campus'
@@ -23,7 +23,7 @@ export const WORKS: readonly WorkSource[] = [
   insightflow,
   yushengsheng,
   contentPipeline,
-  jingzhun,
+  buildDevBot,
   personalMemory,
   secondBrain,
   dshPlugins,

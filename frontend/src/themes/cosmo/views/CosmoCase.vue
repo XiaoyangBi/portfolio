@@ -111,7 +111,7 @@ useMeta({
     <!-- 页眉：它是什么 -->
     <header class="cz-case__head">
       <p v-if="eyebrow" class="cz-eyebrow">{{ eyebrow }}</p>
-      <h1 class="cz-serif cz-case__title">{{ project.title }}</h1>
+      <h1 class="cz-heading cz-case__title">{{ project.title }}</h1>
       <p class="cz-case__sub">{{ project.subtitle }}</p>
       <dl class="cz-facts">
         <div v-for="fact in facts" :key="fact.label">
@@ -134,11 +134,11 @@ useMeta({
       </div>
     </header>
 
-    <p class="cz-case__lead cz-serif">{{ project.summary }}</p>
+    <p class="cz-case__lead cz-heading">{{ project.summary }}</p>
 
     <ul v-if="metrics.length" class="cz-metrics">
       <li v-for="metric in metrics" :key="metric.label">
-        <strong class="cz-serif">{{ metric.value }}</strong>
+        <strong class="cz-heading">{{ metric.value }}</strong>
         <span>{{ metric.label }}</span>
         <small v-if="metric.source" class="cz-mono">{{ metric.source }}</small>
       </li>
@@ -161,7 +161,7 @@ useMeta({
       <ol class="cz-part__body cz-decisions">
         <li v-for="(item, index) in decisions" :key="item.client_key || index">
           <span class="cz-mono">{{ String.fromCharCode(65 + index) }}</span>
-          <h3 class="cz-serif">{{ item.title }}</h3>
+          <h3 class="cz-heading">{{ item.title }}</h3>
           <p>{{ item.body }}</p>
         </li>
       </ol>
@@ -201,7 +201,7 @@ useMeta({
     <!-- 复盘 -->
     <section v-if="project.showcase?.reflection" class="cz-part cz-part--reflection">
       <h2 class="cz-part__label"><span class="cz-mono">—</span>复盘</h2>
-      <blockquote class="cz-part__body cz-serif">{{ project.showcase.reflection }}</blockquote>
+      <blockquote class="cz-part__body cz-heading">{{ project.showcase.reflection }}</blockquote>
     </section>
 
     <footer class="cz-case__foot">
@@ -211,10 +211,10 @@ useMeta({
       </dl>
       <nav class="cz-pager" aria-label="上下篇">
         <RouterLink v-if="neighbours.prev" class="cz-pager__prev" :to="`/projects/${neighbours.prev.uuid}`">
-          <span class="cz-mono">← 上一篇</span><strong class="cz-serif">{{ neighbours.prev.title }}</strong>
+          <span class="cz-mono">← 上一篇</span><strong class="cz-heading">{{ neighbours.prev.title }}</strong>
         </RouterLink>
         <RouterLink v-if="neighbours.next" class="cz-pager__next" :to="`/projects/${neighbours.next.uuid}`">
-          <span class="cz-mono">下一篇 →</span><strong class="cz-serif">{{ neighbours.next.title }}</strong>
+          <span class="cz-mono">下一篇 →</span><strong class="cz-heading">{{ neighbours.next.title }}</strong>
         </RouterLink>
       </nav>
     </footer>
@@ -222,7 +222,7 @@ useMeta({
 
   <section v-else-if="missing" class="cz-doc cz-empty">
     <p class="cz-eyebrow">404</p>
-    <h1 class="cz-serif">这件作品不存在，或尚未公开。</h1>
+    <h1 class="cz-heading">这件作品不存在，或尚未公开。</h1>
     <RouterLink class="cz-more" to="/projects">回到全部作品</RouterLink>
   </section>
 

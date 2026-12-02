@@ -13,7 +13,7 @@ useMeta({ title: '页面不存在', description: '' })
 <template>
   <section class="cz-doc cz-empty">
     <p class="cz-eyebrow">404</p>
-    <h1 class="cz-serif">这里什么也没有。</h1>
+    <h1 class="cz-heading">这里什么也没有。</h1>
     <RouterLink class="cz-more" to="/">回到首页</RouterLink>
   </section>
 </template>

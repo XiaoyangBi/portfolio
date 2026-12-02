@@ -1,4 +1,5 @@
 import { onBeforeUnmount, watchEffect, type MaybeRefOrGetter, toValue } from 'vue'
+import { IS_STATIC } from '@/api/public'
 
 function ensureMeta(selector: string, attributes: Record<string, string>) {
   let element = document.head.querySelector<HTMLMetaElement>(selector)
@@ -27,7 +28,8 @@ export function useMeta(options: {
   watchEffect(() => {
     const title = toValue(options.title)
     const summary = toValue(options.description)
-    document.title = title
+    // 静态作品集的标签标题固定在 index.html，各页仍生成各自的分享标题。
+    if (!IS_STATIC) document.title = title
     description.content = summary
     ogTitle.content = title
     ogDescription.content = summary

@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 ../schema 的 WorkSource 类型
  * [OUTPUT]: 导出 contentPipeline 作品数据
- * [POS]: content/works 的成员。首页「05 / 回流」章节引用它。
+ * [POS]: content/works 的成员。小红书内容创作流水线，归入「全部作品」，不进首页精选。
  *        数据来源：xiaoxiaole-content-pipeline/README.md 与 CC 投毒篇 05_数据回填.md。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -10,7 +10,7 @@ import type { WorkSource } from '../schema'
 export const contentPipeline: WorkSource = {
   slug: 'content-pipeline',
   status: 'published',
-  featured: true,
+  featured: false,
   order: 8,
   category: 'agent',
   origin: 'personal',

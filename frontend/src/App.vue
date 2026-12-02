@@ -4,12 +4,13 @@ import { useToastStore } from '@/stores/toast'
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { useSiteStore } from '@/stores/site'
 import { applySiteIcon, applyThemeColor } from '@/utils/siteIcon'
+import { IS_STATIC } from '@/api/public'
 
 const toast = useToastStore()
 const { message, tone } = storeToRefs(toast)
 const site = useSiteStore()
 // 后台设置的品牌图标即站点 favicon；地址栏颜色跟随主题。
-watch(() => [site.settings.brand_icon_asset_uuid, site.settings.brand_mark_text, site.settings.person_name], () => {
+if (!IS_STATIC) watch(() => [site.settings.brand_icon_asset_uuid, site.settings.brand_mark_text, site.settings.person_name], () => {
   applySiteIcon({ iconUuid: site.settings.brand_icon_asset_uuid, mark: site.settings.brand_mark_text || site.settings.person_name || site.settings.site_name })
 }, { immediate: true })
 function syncThemeColor() { requestAnimationFrame(applyThemeColor) }

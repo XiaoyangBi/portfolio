@@ -1,12 +1,14 @@
-# portfolio - 毕骁扬的 AI 产品作品集，fork 自 EvidentFolio，默认纯静态部署
+# portfolio - 毕骁扬的个人主页（AI 产品方向），fork 自 EvidentFolio，默认纯静态部署
 
 Vue 3.5 + Vue Router 4.6 + Pinia 3 + Vite 7.3 + TypeScript 5.8（vue-tsc 3.3）+ Vitest 3.2 + markdown-it + DOMPurify
 可选后端：FastAPI（evidentfolio 原实现，仅 `VITE_DATA_SOURCE=api` 时启用）
 
 ## 本质
 
-作品集是一份论证：「这个人能把 AI 产品做对」。每件作品是一个论据，按「问题 → 决策 → 贡献 → 证据」组织。
-真实性高于观感。数字必须能指回 README、文档或线上地址；团队项目只写本人部分；归属未确认的作品写成 draft。
+这是毕骁扬的个人主页：主角是人与其经历，作品是佐证，不反过来。
+首页按「首屏 → 关键数字 → 关于 → 经历 → 写作 → 作品 → 联系」排列，单栏文档流；经历置于作品之前。
+作品仍按「问题 → 决策 → 贡献 → 证据」组织。真实性高于观感：数字必须能指回 README、文档或线上地址；团队项目只写本人部分；归属未确认的作品写成 draft。
+写作只登记外链，本站不存正文，正文在小红书原文。
 
 ## 两种形态
 
@@ -20,7 +22,7 @@ Vue 3.5 + Vue Router 4.6 + Pinia 3 + Vite 7.3 + TypeScript 5.8（vue-tsc 3.3）+
 <directory>
 frontend/ - Vue 前端，本站的全部改造都在这里 (关键子目录: src/content、src/themes/cosmo、src/api、public/works)
 frontend/src/content/ - 作品与站点数据的唯一来源，作者手写 TypeScript (works/ 存放 13 件公开作品 + 2 件草稿 + 5 件已下架)
-frontend/src/themes/cosmo/ - 公开端主题：分章滚动首页、作品索引、案例页、关于页 (5 子目录: components、composables、demos、styles、views)
+frontend/src/themes/cosmo/ - 公开端主题：单栏个人主页、作品索引、案例页、关于页 (4 子目录: components、composables、styles、views)
 frontend/src/api/ - 数据门面：static.ts 读 content，public.ts 按开关选择数据源
 frontend/src/views、layouts、components、styles/ - evidentfolio 原公开端与后台，仅 CMS 模式使用
 frontend/public/works/ - 作品截图，已压缩为 JPG，按作品 slug 分目录
@@ -45,7 +47,7 @@ DEPLOY_PORTFOLIO.md - GitHub Pages 三步上线、验收清单与其他平台备
 
 ## 改内容的唯一路径
 
-1. 改 `frontend/src/content/works/*.ts`（作品）或 `site.ts`（身份、履历）或 `home.ts`（首页叙事）。
+1. 改 `frontend/src/content/works/*.ts`（作品）或 `site.ts`（身份、履历）或 `home.ts`（首页各区块文案）或 `writing.ts`（写作外链）。
 2. 新增截图放进 `frontend/public/works/{slug}/`，宽度 ≤ 1600px，JPG。
 3. 运行 `npx vitest run src/content`：校验 slug、素材、首页引用与四段式完整性。
 4. 运行 `npm run build`。

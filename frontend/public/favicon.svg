@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EvidentFolio">
-  <rect width="64" height="64" rx="12" fill="#19352f"/>
-  <path d="M18 18h28v8H27v12h11v-5h-7v-7h15v20H18z" fill="#f5f3ed"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="小兔机器人">
+  <rect width="64" height="64" rx="15" fill="#173e48"/>
+  <g fill="#d6f5ee">
+    <rect x="15" y="6" width="11" height="25" rx="5.5" transform="rotate(-13 20 22)"/>
+    <rect x="37" y="6" width="11" height="25" rx="5.5" transform="rotate(13 42 22)"/>
+    <rect x="8" y="22" width="48" height="34" rx="14"/>
+  </g>
+  <rect x="14" y="30" width="36" height="18" rx="8" fill="#173e48"/>
+  <g fill="#b9f6de"><circle cx="24" cy="38" r="3.6"/><circle cx="40" cy="38" r="3.6"/></g>
+  <rect x="28" y="49" width="8" height="3" rx="1.5" fill="#e99b84"/>
 </svg>

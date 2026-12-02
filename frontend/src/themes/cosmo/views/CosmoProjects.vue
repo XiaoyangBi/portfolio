@@ -71,7 +71,7 @@ useMeta({
   <div class="cz-doc cz-index-page">
     <header class="cz-doc__head">
       <p class="cz-eyebrow">INDEX · {{ String(all.length).padStart(2, '0') }}</p>
-      <h1 class="cz-serif">全部作品</h1>
+      <h1 class="cz-heading">全部作品</h1>
     </header>
 
     <section v-if="launchpad.length" class="cz-launchpad" aria-label="开源与在线入口">
@@ -90,7 +90,7 @@ useMeta({
             rel="noopener"
           >
             <span class="cz-launchcard__kind cz-mono">{{ item.label }}</span>
-            <strong class="cz-serif">{{ item.title }}</strong>
+            <strong class="cz-heading">{{ item.title }}</strong>
             <span class="cz-launchcard__url cz-mono">{{ item.url.replace(/^https?:\/\//, '') }}</span>
             <span class="cz-launchcard__go" aria-hidden="true">↗</span>
           </a>

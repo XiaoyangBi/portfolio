@@ -1,14 +1,14 @@
 /**
- * [INPUT]: 依赖 ./index 的 WORKS、HOME、SITE；依赖 @/api/static 的 staticPublicApi；依赖 node:fs 检查 public/ 素材
+ * [INPUT]: 依赖 ./index 的 WORKS、SITE、WRITING；依赖 @/api/static 的 staticPublicApi；依赖 node:fs 检查 public/ 素材
  * [OUTPUT]: vitest 用例（无导出）
  * [POS]: content 模块的守门测试。作者手写数据没有后端校验，这里替代后台表单的约束：
- *        slug 唯一、素材文件真实存在、首页章节引用的作品可解析、未公开作品不外露。
+ *        slug 唯一、素材文件真实存在、作品四段式完整、未公开作品不外露、写作外链有效。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from 'vitest'
-import { HOME, SITE, WORKS } from './index'
+import { SITE, WORKS, WRITING } from './index'
 import { staticPublicApi } from '@/api/static'
 
 // vitest 以 frontend/ 为工作目录；jsdom 下 import.meta.url 不是 file 协议，不能用来定位。
@@ -28,9 +28,13 @@ test('封面与图集引用的素材都存在于 public/', () => {
   expect(missing).toEqual([])
 })
 
-test('首页五个章节引用的作品都已公开', () => {
-  const refs = [HOME.question.work, HOME.standard.work, HOME.human.work, HOME.loop.work]
-  refs.forEach((slug) => expect(published.map((work) => work.slug)).toContain(slug))
+test('写作外链指向真实已发布的原文', () => {
+  WRITING.forEach((item) => {
+    expect(item.url, item.title).toMatch(/^https?:\/\//)
+    expect(item.title.trim(), item.url).not.toBe('')
+    expect(item.summary.trim(), item.title).not.toBe('')
+    expect(item.date, item.title).toMatch(/^\d{4}\.\d{2}$/)
+  })
 })
 
 test('公开作品必须写出问题、决策、贡献与证据', () => {

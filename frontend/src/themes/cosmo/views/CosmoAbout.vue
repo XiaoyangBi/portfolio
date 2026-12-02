@@ -2,7 +2,7 @@
   [INPUT]: 依赖 @/content 的 PROFILE；依赖 @/stores/site 的站点设置（姓名、身份、简介、方向、联系方式）；依赖 @/composables/useMeta
   [OUTPUT]: CosmoAbout 页面组件（路由 /about）
   [POS]: themes/cosmo/views 的关于页。只陈列可核对的事实：教育、经历、荣誉、方向与联系方式。
-         经历只写一行，不展开：细节在简历 PDF 里，作品集的主角是作品。
+         经历与首页共用职责、行动和成果摘要。
          身份数据来自 site 设置，履历来自 PROFILE；两者分开，后端模式下身份仍可在后台修改。
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
@@ -11,6 +11,7 @@ import { computed } from 'vue'
 import { PROFILE } from '@/content'
 import { useMeta } from '@/composables/useMeta'
 import { useSiteStore } from '@/stores/site'
+import CompanyLogo from '../components/CompanyLogo.vue'
 
 const site = useSiteStore()
 const name = computed(() => site.settings.person_name || '')
@@ -26,7 +27,7 @@ useMeta({
   <div class="cz-doc cz-about">
     <header class="cz-doc__head">
       <p class="cz-eyebrow">ABOUT</p>
-      <h1 class="cz-serif">{{ name }}</h1>
+      <h1 class="cz-heading">{{ name }}</h1>
       <p class="cz-about__identity cz-mono">{{ site.settings.current_identity }}</p>
       <p class="cz-doc__lead">{{ site.settings.bio }}</p>
     </header>
@@ -40,9 +41,17 @@ useMeta({
 
     <section class="cz-part">
       <h2 class="cz-part__label"><span class="cz-mono">02</span>经历</h2>
-      <ol class="cz-part__body cz-rows">
+      <ol class="cz-part__body cz-exp">
         <li v-for="item in PROFILE.experience" :key="item.org">
-          <strong>{{ item.org }}</strong><span>{{ item.role }}</span><time class="cz-mono">{{ item.period }}</time>
+          <div class="cz-exp__logo"><CompanyLogo :logo="item.logo" /></div>
+          <div class="cz-exp__main">
+            <div class="cz-exp__head">
+              <strong>{{ item.org }}<small v-if="item.note" class="cz-exp__note">{{ item.note }}</small></strong>
+              <time class="cz-mono">{{ item.period }}</time>
+            </div>
+            <p class="cz-exp__role">{{ item.role }}</p>
+            <p class="cz-exp__summary">{{ item.summary }}</p>
+          </div>
         </li>
       </ol>
     </section>

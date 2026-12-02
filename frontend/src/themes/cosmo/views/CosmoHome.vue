@@ -1,167 +1,130 @@
 <!--
-  [INPUT]: 依赖 @/content 的 HOME 叙事文案与 PROFILE.resumeUrl；依赖 @/api/public 的 publicApi；
-           依赖 ../composables/useChapters；依赖 ../components/WorkList、CosmoContacts 与 ../demos/* 五个演示组件；
-           依赖 @/composables/useMeta、@/stores/site
+  [INPUT]: 依赖 @/content 的 HOME、PROFILE、WRITING；依赖 @/api/public 的 publicApi；
+           依赖 ../components/WorkList、CosmoContacts、CompanyLogo；依赖 @/composables/useMeta、@/stores/site
   [OUTPUT]: CosmoHome 页面组件（路由 /）
-  [POS]: themes/cosmo/views 的首页。结构仿 cosmo-ai.cn 的分章滚动：
-         序章（姓名与命题）→ 五条产品原则（各配一件作品的真实演示，第 04 章入夜）→ 精选作品 → 结语。
-         章节位置与动效全部由样式中的 --p / --in 驱动，组件只把离散进度交给演示组件。
+  [POS]: themes/cosmo/views 的首页，整站唯一的「个人主页」。
+         结构是一条自上而下的文档流：首屏一句话 → 关键数字 → 关于 → 经历 → 写作 → 作品 → 联系。
+         经历条目读 PROFILE.experience 并渲染公司 logo；写作条目读 WRITING（外链卡片，无本站正文）；
+         作品取 featured，数量由 SITE.settings.featured_project_count 决定；关键数字里「公开作品数」按实时总数填入。
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { HOME, PROFILE } from '@/content'
+import { HOME, PROFILE, WRITING } from '@/content'
 import { publicApi } from '@/api/public'
 import type { Project } from '@/types'
 import { useMeta } from '@/composables/useMeta'
 import { useSiteStore } from '@/stores/site'
-import { scrollToY } from '@/utils/smoothScroll'
-import { useChapters } from '../composables/useChapters'
 import WorkList from '../components/WorkList.vue'
 import CosmoContacts from '../components/CosmoContacts.vue'
-import DialogueDemo from '../demos/DialogueDemo.vue'
-import LeaderboardDemo from '../demos/LeaderboardDemo.vue'
-import DraftDemo from '../demos/DraftDemo.vue'
-import SearchDemo from '../demos/SearchDemo.vue'
-import LoopDemo from '../demos/LoopDemo.vue'
+import CompanyLogo from '../components/CompanyLogo.vue'
 
 const site = useSiteStore()
-const root = ref<HTMLElement | null>(null)
 const featured = ref<Project[]>([])
 const total = ref(0)
-const { progress, refresh } = useChapters(root)
-const p = (key: string) => progress[key] ?? 0
-const mail = computed(() => (site.settings.email ? `mailto:${site.settings.email}` : '/about'))
-
-function jumpTo(id: string) {
-  const target = document.getElementById(id)
-  if (target) scrollToY(target.getBoundingClientRect().top + window.scrollY, 1400)
-}
 
 onMounted(async () => {
   const [picked, all] = await Promise.all([
-    publicApi.projects({ featured: true, page_size: Number(site.settings.featured_project_count) || 6 }),
+    publicApi.projects({ featured: true, page_size: Number(site.settings.featured_project_count) || 5 }),
     publicApi.projects({ page_size: 1 }),
   ])
   featured.value = picked.items
   total.value = all.pagination.total
-  requestAnimationFrame(refresh)
 })
 
+/** key='works' 的数字由公开作品总数实时填入，避免手写数字过期 */
+const stats = computed(() => HOME.stats.map((item) => (
+  item.key === 'works' ? { ...item, value: total.value ? String(total.value) : '—' } : item
+)))
+
 useMeta({
-  title: () => String(site.settings.default_seo_title || site.settings.site_name || '作品集'),
+  title: () => String(site.settings.default_seo_title || site.settings.site_name || '个人主页'),
   description: () => String(site.settings.default_seo_description || site.settings.bio || ''),
 })
 </script>
 
 <template>
-  <div ref="root" class="cz-home">
-    <!-- 序 · 姓名与命题 -->
-    <section class="cz-ch cz-ch--hero" data-ch="hero" style="--len: 170">
-      <div class="cz-pin">
-        <div class="cz-copy">
-          <p class="cz-eyebrow">{{ HOME.hero.eyebrow }}</p>
-          <h1 class="cz-serif cz-display"><span v-for="line in HOME.hero.title" :key="line" class="cz-line">{{ line }}</span></h1>
-          <p class="cz-lead"><template v-for="(line, index) in HOME.hero.lead" :key="line">{{ line }}<br v-if="index < HOME.hero.lead.length - 1" /></template></p>
-          <div class="cz-actions">
-            <a class="cz-cta" href="#works" @click.prevent="jumpTo('works')">{{ HOME.hero.primary }}</a>
-            <a class="cz-ghost" :href="PROFILE.resumeUrl" target="_blank" rel="noopener">{{ HOME.hero.secondary }}</a>
+  <div class="cz-home">
+    <!-- 首屏 -->
+    <section class="cz-hero">
+      <div class="cz-hero__horse" aria-hidden="true"></div>
+      <p class="cz-eyebrow">{{ HOME.hero.eyebrow }}</p>
+      <h1 class="cz-heading cz-hero__title">{{ HOME.hero.name }}</h1>
+      <p class="cz-hero__intro">{{ HOME.hero.intro }}</p>
+      <p class="cz-hero__note cz-mono">{{ HOME.hero.note }}</p>
+      <div class="cz-hero__actions">
+        <a class="cz-cta" :href="PROFILE.resumeUrl" target="_blank" rel="noopener">{{ HOME.hero.primary }}</a>
+        <a class="cz-ghost" href="#experience">{{ HOME.hero.secondary }}</a>
+      </div>
+    </section>
+
+    <!-- 关键数字 -->
+    <section class="cz-stats">
+      <div v-for="item in stats" :key="item.label" class="cz-stat">
+        <strong class="cz-heading">{{ item.value }}</strong>
+        <span>{{ item.label }}</span>
+      </div>
+    </section>
+
+    <!-- 关于 -->
+    <section id="about" class="cz-section">
+      <h2 class="cz-heading cz-section__title">{{ HOME.about.title }}</h2>
+      <div class="cz-about-body cz-section__body">
+        <p v-for="line in HOME.about.body" :key="line">{{ line }}</p>
+      </div>
+    </section>
+
+    <!-- 经历 -->
+    <section id="experience" class="cz-section">
+      <h2 class="cz-heading cz-section__title">{{ HOME.experience.title }}</h2>
+      <p class="cz-section__lead">{{ HOME.experience.lead }}</p>
+      <ol class="cz-exp cz-section__body">
+        <li v-for="item in PROFILE.experience" :key="item.org">
+          <div class="cz-exp__logo"><CompanyLogo :logo="item.logo" /></div>
+          <div class="cz-exp__main">
+            <div class="cz-exp__head">
+              <strong>{{ item.org }}<small v-if="item.note" class="cz-exp__note">{{ item.note }}</small></strong>
+              <time class="cz-mono">{{ item.period }}</time>
+            </div>
+            <p class="cz-exp__role">{{ item.role }}</p>
+            <p class="cz-exp__summary">{{ item.summary }}</p>
           </div>
-        </div>
-        <div class="cz-cue" aria-hidden="true"><span />向下滚动</div>
-      </div>
+        </li>
+      </ol>
+      <RouterLink class="cz-more cz-section__more" to="/about">{{ HOME.experience.more }} →</RouterLink>
     </section>
 
-    <!-- 01 · 定问题 -->
-    <section class="cz-ch cz-ch--question" data-ch="question" style="--len: 260">
-      <div class="cz-pin">
-        <div class="cz-copy">
-          <p class="cz-index">{{ HOME.question.index }}</p>
-          <h2 class="cz-serif"><span v-for="line in HOME.question.title" :key="line" class="cz-line">{{ line }}</span></h2>
-          <p v-for="line in HOME.question.body" :key="line">{{ line }}</p>
-          <RouterLink class="cz-more" :to="`/projects/${HOME.question.work}`">读案例 · {{ HOME.question.meta }}</RouterLink>
-        </div>
-        <DialogueDemo class="cz-demo" :p="p('question')" />
-      </div>
+    <!-- 写作 -->
+    <section id="writing" class="cz-section">
+      <h2 class="cz-heading cz-section__title">{{ HOME.writing.title }}</h2>
+      <p class="cz-section__lead">{{ HOME.writing.lead }}</p>
+      <ul v-if="WRITING.length" class="cz-writing cz-section__body">
+        <li v-for="item in WRITING" :key="item.url">
+          <a :href="item.url" target="_blank" rel="noopener">
+            <span class="cz-writing__top">
+              <time class="cz-mono">{{ item.date }}</time>
+              <span class="cz-mono cz-writing__src">{{ item.source }} ↗</span>
+            </span>
+            <strong class="cz-writing__title">{{ item.title }}</strong>
+            <span class="cz-writing__summary">{{ item.summary }}</span>
+          </a>
+        </li>
+      </ul>
     </section>
 
-    <!-- 02 · 立标准 -->
-    <section class="cz-ch cz-ch--standard" data-ch="standard" style="--len: 260">
-      <div class="cz-pin">
-        <div class="cz-copy">
-          <p class="cz-index">{{ HOME.standard.index }}</p>
-          <h2 class="cz-serif"><span v-for="line in HOME.standard.title" :key="line" class="cz-line">{{ line }}</span></h2>
-          <p v-for="line in HOME.standard.body" :key="line">{{ line }}</p>
-          <p class="cz-meta">{{ HOME.standard.meta }}</p>
-          <RouterLink class="cz-more" :to="`/projects/${HOME.standard.work}`">读案例</RouterLink>
-        </div>
-        <LeaderboardDemo class="cz-demo" :p="p('standard')" />
-      </div>
-    </section>
-
-    <!-- 03 · 留给人 -->
-    <section class="cz-ch cz-ch--human" data-ch="human" style="--len: 260">
-      <div class="cz-pin">
-        <DraftDemo class="cz-demo" :p="p('human')" />
-        <div class="cz-copy">
-          <p class="cz-index">{{ HOME.human.index }}</p>
-          <h2 class="cz-serif"><span v-for="line in HOME.human.title" :key="line" class="cz-line">{{ line }}</span></h2>
-          <p v-for="line in HOME.human.body" :key="line">{{ line }}</p>
-          <p class="cz-meta">{{ HOME.human.meta }}</p>
-          <RouterLink class="cz-more" :to="`/projects/${HOME.human.work}`">读案例</RouterLink>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 · 有出处（入夜） -->
-    <section class="cz-ch cz-ch--evidence" data-ch="evidence" data-night style="--len: 300">
-      <div class="cz-pin">
-        <div class="cz-copy">
-          <p class="cz-index">{{ HOME.evidence.index }}</p>
-          <h2 class="cz-serif"><span v-for="line in HOME.evidence.title" :key="line" class="cz-line">{{ line }}</span></h2>
-          <p v-for="line in HOME.evidence.body" :key="line">{{ line }}</p>
-        </div>
-        <SearchDemo :p="p('evidence')" :total="total" />
-        <ul class="cz-features"><li v-for="item in HOME.evidence.features" :key="item">{{ item }}</li></ul>
-      </div>
-    </section>
-
-    <!-- 05 · 回流 -->
-    <section class="cz-ch cz-ch--loop" data-ch="loop" style="--len: 240">
-      <div class="cz-pin">
-        <div class="cz-copy">
-          <p class="cz-index">{{ HOME.loop.index }}</p>
-          <h2 class="cz-serif"><span v-for="line in HOME.loop.title" :key="line" class="cz-line">{{ line }}</span></h2>
-          <p v-for="line in HOME.loop.body" :key="line">{{ line }}</p>
-          <p class="cz-meta">{{ HOME.loop.meta }}</p>
-          <RouterLink class="cz-more" :to="`/projects/${HOME.loop.work}`">读案例</RouterLink>
-        </div>
-        <LoopDemo class="cz-demo" :p="p('loop')" />
-      </div>
-    </section>
-
-    <!-- 06 · 精选作品 -->
-    <section id="works" class="cz-works">
-      <header class="cz-works__head">
-        <p class="cz-index">{{ HOME.works.eyebrow }}</p>
-        <h2 class="cz-serif">{{ HOME.works.title }}</h2>
-        <p>{{ HOME.works.lead }}</p>
-      </header>
+    <!-- 作品 -->
+    <section id="works" class="cz-section">
+      <h2 class="cz-heading cz-section__title">{{ HOME.works.title }}</h2>
+      <p class="cz-section__lead">{{ HOME.works.lead }}</p>
       <WorkList :projects="featured" />
-      <RouterLink class="cz-more cz-works__all" to="/projects">{{ HOME.works.all }}（{{ total }}）→</RouterLink>
+      <RouterLink class="cz-more cz-section__more" to="/projects">{{ HOME.works.all }}（{{ total }}）→</RouterLink>
     </section>
 
-    <!-- 结语 -->
-    <section class="cz-ch cz-ch--end" data-ch="end" style="--len: 150">
-      <div class="cz-pin">
-        <div class="cz-copy">
-          <h2 class="cz-serif cz-display-sm"><span v-for="line in HOME.end.title" :key="line" class="cz-line">{{ line }}</span></h2>
-          <a class="cz-cta" :href="mail">{{ HOME.end.cta }}</a>
-          <CosmoContacts />
-          <p class="cz-meta">{{ HOME.end.meta }}</p>
-          <RouterLink class="cz-more" to="/about">{{ HOME.end.more }}</RouterLink>
-        </div>
-      </div>
+    <!-- 联系 -->
+    <section id="contact" class="cz-section cz-section--contact">
+      <h2 class="cz-heading cz-section__title">{{ HOME.contact.title }}</h2>
+      <p class="cz-section__lead">{{ HOME.contact.lead }}</p>
+      <CosmoContacts />
     </section>
   </div>
 </template>
