@@ -10,7 +10,9 @@
 -->
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { HOME, PROFILE, WRITING } from '@/content'
+import { HOME as zhHome, PROFILE as zhProfile, WRITING as zhWriting } from '@/content'
+import { EN_HOME, EN_PROFILE, EN_WRITING } from '@/content/englishProfile'
+import { localize as t } from '@/content/language'
 import { publicApi } from '@/api/public'
 import type { Project } from '@/types'
 import { useMeta } from '@/composables/useMeta'
@@ -19,6 +21,9 @@ import WorkList from '../components/WorkList.vue'
 import CosmoContacts from '../components/CosmoContacts.vue'
 import CompanyLogo from '../components/CompanyLogo.vue'
 
+const HOME = computed(() => t(zhHome, EN_HOME))
+const PROFILE = computed(() => t(zhProfile, EN_PROFILE))
+const WRITING = computed(() => t(zhWriting, EN_WRITING))
 const site = useSiteStore()
 const featured = ref<Project[]>([])
 const total = ref(0)
@@ -33,7 +38,7 @@ onMounted(async () => {
 })
 
 /** key='works' 的数字由公开作品总数实时填入，避免手写数字过期 */
-const stats = computed(() => HOME.stats.map((item) => (
+const stats = computed(() => HOME.value.stats.map((item) => (
   item.key === 'works' ? { ...item, value: total.value ? String(total.value) : '—' } : item
 )))
 
@@ -53,7 +58,7 @@ useMeta({
       <p class="cz-hero__intro">{{ HOME.hero.intro }}</p>
       <p class="cz-hero__note cz-mono">{{ HOME.hero.note }}</p>
       <div class="cz-hero__actions">
-        <a class="cz-cta" :href="PROFILE.resumeUrl" target="_blank" rel="noopener">{{ HOME.hero.primary }}</a>
+        <a class="cz-cta" :href="PROFILE.resumeUrl" download>{{ HOME.hero.primary }}</a>
         <a class="cz-ghost" href="#experience">{{ HOME.hero.secondary }}</a>
       </div>
     </section>
@@ -117,7 +122,7 @@ useMeta({
       <h2 class="cz-heading cz-section__title">{{ HOME.works.title }}</h2>
       <p class="cz-section__lead">{{ HOME.works.lead }}</p>
       <WorkList :projects="featured" />
-      <RouterLink class="cz-more cz-section__more" to="/projects">{{ HOME.works.all }}（{{ total }}）→</RouterLink>
+      <RouterLink class="cz-more cz-section__more" to="/projects">{{ HOME.works.all }} ({{ total }}) →</RouterLink>
     </section>
 
     <!-- 联系 -->

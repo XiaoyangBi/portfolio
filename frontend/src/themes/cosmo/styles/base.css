@@ -23,9 +23,22 @@
   --cz-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --cz-gutter: clamp(24px, 6vw, 112px);
   --cz-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  color-scheme: light;
+  --cz-header-clear: rgb(255 255 255 / 0%);
   background: var(--cz-paper);
   scroll-behavior: auto;
+}
+
+:root[data-surface='cosmo'][data-theme='dark'] {
+  --cz-paper: #17191d;
+  --cz-ink: #eff1f4;
+  --cz-ink-2: #d0d2d8;
+  --cz-muted: #adb2be;
+  --cz-faint: #939bab;
+  --cz-ghost: #666d7c;
+  --cz-line: rgb(230 234 244 / 14%);
+  --cz-line-strong: rgb(230 234 244 / 27%);
+  --cz-brand: #70d1f2;
+  --cz-header-clear: rgb(23 25 29 / 0%);
 }
 
 :root[data-surface='cosmo'] body {
@@ -72,9 +85,11 @@
   pointer-events: none;
   transition: color 0.5s var(--cz-ease), background-color 0.5s var(--cz-ease), opacity 0.4s var(--cz-ease);
 }
-.cz-top.is-hidden { opacity: 0; pointer-events: none; }
 .cz-top a { pointer-events: auto; }
-.cz-top.is-solid { background: linear-gradient(var(--cz-paper) 55%, rgb(255 255 255 / 0%)); }
+.cz-top.is-solid { background: linear-gradient(var(--cz-paper) 72%, var(--cz-header-clear)); }
+.cz-preferences { display: flex; align-items: center; pointer-events: auto; gap: 2px; }
+.cz-preferences button { display: grid; place-items: center; padding: 0 6px; min-width: 36px; min-height: 36px; background: transparent; border: 0; border-radius: 6px; color: var(--cz-muted); font: 600 13px/1 var(--cz-sans); cursor: pointer; }
+.cz-preferences button:hover { background: var(--cz-line); color: var(--cz-ink); }
 .cz-top nav { display: flex; gap: clamp(18px, 2.4vw, 34px); font-size: 13px; }
 .cz-top nav a { color: var(--cz-muted); transition: color 0.3s; }
 .cz-top nav a:hover, .cz-top nav a.router-link-exact-active { color: var(--cz-ink); }

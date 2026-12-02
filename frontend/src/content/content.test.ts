@@ -10,6 +10,7 @@ import { resolve } from 'node:path'
 import { expect, test } from 'vitest'
 import { SITE, WORKS, WRITING } from './index'
 import { staticPublicApi } from '@/api/static'
+import { portfolioLanguage, setPortfolioLanguage } from './language'
 
 // vitest 以 frontend/ 为工作目录；jsdom 下 import.meta.url 不是 file 协议，不能用来定位。
 const PUBLIC_DIR = resolve(process.cwd(), 'public')
@@ -56,4 +57,22 @@ test('草稿与已下架作品不出现在公开列表与详情中', async () =>
 test('精选数量不少于站点设置的展示数', async () => {
   const featured = await staticPublicApi.projects({ featured: true, page_size: 100 })
   expect(featured.pagination.total).toBeGreaterThanOrEqual(Number(SITE.settings.featured_project_count))
+})
+
+test('英文切换保留所有公开作品、资源和分类，列表和详情使用同一份译文', async () => {
+  const originalLanguage = portfolioLanguage.value
+  try {
+    setPortfolioLanguage('en')
+    const [site, list] = await Promise.all([staticPublicApi.site(), staticPublicApi.projects({ page_size: 100 })])
+    expect(list.items.map(item => item.uuid)).toEqual(published.map(work => work.slug))
+    for (const work of published) {
+      const item = await staticPublicApi.project(work.slug)
+      expect(item.subtitle).not.toBe(work.subtitle)
+      expect(item.subtitle).toBe(list.items.find(row => row.uuid === work.slug)?.subtitle)
+      expect(item.category?.name).toBe(site.categories.find(category => category.slug === work.category)?.name)
+      expect(item.cover_asset?.uuid).toBe(work.cover?.src)
+    }
+  } finally {
+    setPortfolioLanguage(originalLanguage)
+  }
 })

@@ -42,5 +42,6 @@ export function applyThemeColor() {
     meta.name = 'theme-color'
     document.head.appendChild(meta)
   }
-  meta.content = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim() || '#f3efe7'
+  const styles = getComputedStyle(document.documentElement)
+  meta.content = styles.getPropertyValue('--cz-paper').trim() || styles.getPropertyValue('--color-bg').trim() || '#ffffff'
 }

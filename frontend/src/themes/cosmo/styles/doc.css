@@ -151,6 +151,7 @@
 .cz-case__cover img { max-height: 78vh; object-fit: cover; object-position: top; }
 
 .cz-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px 24px; margin-top: 44px; }
+.cz-gallery > :only-child { grid-column: 1 / -1; }
 .cz-gallery a { display: block; transition: transform 0.6s var(--cz-ease); }
 .cz-gallery a:hover { transform: translateY(-3px); }
 

@@ -11,6 +11,7 @@
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
 <script setup lang="ts">
+import { localize as t } from '@/content/language'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { publicApi } from '@/api/public'
@@ -49,21 +50,21 @@ const fmt = (value: string) => value.replace('-', '.')
 const period = computed(() => {
   const item = project.value
   if (!item?.start_date) return ''
-  if (!item.end_date) return `${fmt(item.start_date)} 起`
+  if (!item.end_date) return t(`${fmt(item.start_date)} 起`, `Since ${fmt(item.start_date)}`)
   return item.end_date === item.start_date ? fmt(item.start_date) : `${fmt(item.start_date)} — ${fmt(item.end_date)}`
 })
 
 const facts = computed(() => {
   const item = project.value
   if (!item) return []
-  const team = item.team_size ? (item.team_size === 1 ? '独立完成' : `${item.team_size} 人`) : ''
-  const origin = item.showcase ? (item.showcase.origin === 'resume' ? '简历所列项目' : '简历外个人项目') : ''
+  const team = item.team_size ? (item.team_size === 1 ? t('独立完成', 'Solo') : t(`${item.team_size} 人`, `${item.team_size} people`)) : ''
+  const origin = item.showcase ? (item.showcase.origin === 'resume' ? t('简历所列项目', 'On my résumé') : t('简历外个人项目', 'Personal project')) : ''
   return [
-    { label: '角色', value: item.role },
-    { label: '团队', value: team },
-    { label: '时间', value: period.value },
-    { label: '状态', value: item.project_state },
-    { label: '来源', value: origin },
+    { label: t('角色', 'Role'), value: item.role },
+    { label: t('团队', 'Team'), value: team },
+    { label: t('时间', 'Period'), value: period.value },
+    { label: t('状态', 'Status'), value: item.project_state },
+    { label: t('来源', 'Origin'), value: origin },
   ].filter((fact) => fact.value)
 })
 
@@ -106,7 +107,7 @@ useMeta({
 
 <template>
   <article v-if="project" class="cz-doc cz-case">
-    <RouterLink class="cz-back cz-mono" to="/projects">← 全部作品</RouterLink>
+    <RouterLink class="cz-back cz-mono" to="/projects">{{ t('← 全部作品', '← All projects') }}</RouterLink>
 
     <!-- 页眉：它是什么 -->
     <header class="cz-case__head">
@@ -151,13 +152,13 @@ useMeta({
 
     <!-- 01 问题 -->
     <section v-if="parts.problem" id="problem" class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">{{ parts.problem }}</span>问题</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">{{ parts.problem }}</span>{{ t('问题', 'Problem') }}</h2>
       <div class="cz-part__body cz-prose"><MarkdownContent :source="project.problem" /></div>
     </section>
 
     <!-- 02 决策 -->
     <section v-if="parts.decisions" id="decisions" class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">{{ parts.decisions }}</span>决策</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">{{ parts.decisions }}</span>{{ t('决策', 'Decisions') }}</h2>
       <ol class="cz-part__body cz-decisions">
         <li v-for="(item, index) in decisions" :key="item.client_key || index">
           <span class="cz-mono">{{ String.fromCharCode(65 + index) }}</span>
@@ -169,13 +170,13 @@ useMeta({
 
     <!-- 03 我做了什么 -->
     <section v-if="parts.contributions" id="contributions" class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">{{ parts.contributions }}</span>我做了什么</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">{{ parts.contributions }}</span>{{ t('我做了什么', 'My contribution') }}</h2>
       <ul class="cz-part__body cz-ticks"><li v-for="item in project.contributions" :key="item">{{ item }}</li></ul>
     </section>
 
     <!-- 04 证据 -->
     <section v-if="parts.evidence" id="evidence" class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">{{ parts.evidence }}</span>证据</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">{{ parts.evidence }}</span>{{ t('证据', 'Evidence') }}</h2>
       <div class="cz-part__body">
         <ul v-if="project.outcomes.length" class="cz-ticks"><li v-for="item in project.outcomes" :key="item">{{ item }}</li></ul>
         <div v-for="note in notes" :key="note.client_key || note.title" class="cz-note">
@@ -200,21 +201,21 @@ useMeta({
 
     <!-- 复盘 -->
     <section v-if="project.showcase?.reflection" class="cz-part cz-part--reflection">
-      <h2 class="cz-part__label"><span class="cz-mono">—</span>复盘</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">—</span>{{ t('复盘', 'Reflection') }}</h2>
       <blockquote class="cz-part__body cz-heading">{{ project.showcase.reflection }}</blockquote>
     </section>
 
     <footer class="cz-case__foot">
       <dl class="cz-facts cz-facts--stack">
-        <div v-if="project.technologies.length"><dt class="cz-mono">技术</dt><dd>{{ project.technologies.join(' / ') }}</dd></div>
-        <div v-if="project.tags.length"><dt class="cz-mono">标签</dt><dd>{{ project.tags.map((tag) => tag.name).join(' / ') }}</dd></div>
+        <div v-if="project.technologies.length"><dt class="cz-mono">{{ t('技术', 'Technologies') }}</dt><dd>{{ project.technologies.join(' / ') }}</dd></div>
+        <div v-if="project.tags.length"><dt class="cz-mono">{{ t('标签', 'Tags') }}</dt><dd>{{ project.tags.map((tag) => tag.name).join(' / ') }}</dd></div>
       </dl>
-      <nav class="cz-pager" aria-label="上下篇">
+      <nav class="cz-pager" :aria-label="t('上下篇', 'Adjacent projects')">
         <RouterLink v-if="neighbours.prev" class="cz-pager__prev" :to="`/projects/${neighbours.prev.uuid}`">
-          <span class="cz-mono">← 上一篇</span><strong class="cz-heading">{{ neighbours.prev.title }}</strong>
+          <span class="cz-mono">{{ t('← 上一篇', '← Previous') }}</span><strong class="cz-heading">{{ neighbours.prev.title }}</strong>
         </RouterLink>
         <RouterLink v-if="neighbours.next" class="cz-pager__next" :to="`/projects/${neighbours.next.uuid}`">
-          <span class="cz-mono">下一篇 →</span><strong class="cz-heading">{{ neighbours.next.title }}</strong>
+          <span class="cz-mono">{{ t('下一篇 →', 'Next →') }}</span><strong class="cz-heading">{{ neighbours.next.title }}</strong>
         </RouterLink>
       </nav>
     </footer>
@@ -222,8 +223,8 @@ useMeta({
 
   <section v-else-if="missing" class="cz-doc cz-empty">
     <p class="cz-eyebrow">404</p>
-    <h1 class="cz-heading">这件作品不存在，或尚未公开。</h1>
-    <RouterLink class="cz-more" to="/projects">回到全部作品</RouterLink>
+    <h1 class="cz-heading">{{ t('这件作品不存在，或尚未公开。', 'This project is unavailable.') }}</h1>
+    <RouterLink class="cz-more" to="/projects">{{ t('回到全部作品', 'Back to projects') }}</RouterLink>
   </section>
 
   <div v-else class="cz-doc cz-loading" aria-busy="true" />

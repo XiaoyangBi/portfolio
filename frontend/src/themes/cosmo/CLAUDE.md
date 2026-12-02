@@ -25,7 +25,7 @@ L2 | 父级: /CLAUDE.md
 index.ts: 样式入口，按 base → home → doc 顺序引入
 CosmoLayout.vue: 根布局，声明 data-surface，挂载页眉、主区、页脚
 composables/workLinks.ts: 纯函数，按真实 links 派生「已部署可访问 / 已开源 / 源码包」三种状态。首页徽标、索引页置顶入口、案例页 CTA 共用这一份判定；无入口即空，不编造
-components/CosmoHeader.vue: 固定页眉，首页透明，其余页面滚动后加纸色渐变；滚到页脚淡出
+components/CosmoHeader.vue: 固定页眉，滚动后加当前主题的底色。静态版支持在当前页面一键切换中英文和明暗配色，偏好会保存在本机。
 components/CosmoFooter.vue: 页脚，导航 + 联系方式 + 来源声明
 components/WorkList.vue: 编号作品行 + 指针跟随封面预览；首页精选与索引页共用；简历项目加上标
 components/CompanyLogo.vue: 首页与关于页共用的经历图标，按品牌键读取 assets/ 中的微信支付、腾讯云、MetaGPT 和 Eazo.AI 图标。

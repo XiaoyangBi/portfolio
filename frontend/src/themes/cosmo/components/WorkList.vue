@@ -8,6 +8,7 @@
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
 <script setup lang="ts">
+import { localize as t } from '@/content/language'
 import { ref } from 'vue'
 import type { Project } from '@/types'
 import { badges } from '../composables/workLinks'
@@ -29,7 +30,7 @@ function move(event: MouseEvent) { point.value = { x: event.clientX, y: event.cl
       <RouterLink class="cz-work" :to="`/projects/${project.uuid}`" @mouseenter="peek = project" @focus="peek = null">
         <span class="cz-work__no cz-mono">{{ pad(index + 1) }}</span>
         <span class="cz-work__body">
-          <span class="cz-work__title cz-heading">{{ project.title }}<sup v-if="project.showcase?.origin === 'resume'">简历项目</sup></span>
+          <span class="cz-work__title cz-heading">{{ project.title }}<sup v-if="project.showcase?.origin === 'resume'">{{ t('简历项目', 'On my résumé') }}</sup></span>
           <span class="cz-work__sub">{{ project.subtitle }}</span>
           <span v-if="badges(project).length" class="cz-work__badges">
             <span v-for="badge in badges(project)" :key="badge.kind" class="cz-badge" :class="`is-${badge.kind}`">{{ badge.label }}</span>

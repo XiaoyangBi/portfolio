@@ -31,6 +31,8 @@ content.test.ts: 守门测试，校验 slug 唯一、素材存在于 public/、�
 
 ## works/ 成员清单
 
+静态站语言偏好由 language.ts 保存。englishProfile.ts 提供履历、站点与写作的英文版本，englishWorks.ts 提供公开作品案例的英文内容。中英文共用作品 slug、图片地址和排序。
+
 括号里的数字是 order。公开列表按 order 升序；2–5 固定为 personal-memory → second-brain → obsidian-quick-capture → reading-coach。
 works/index.ts: WORKS 数组，按 order 升序；新增作品必须在此登记
 works/agent-benchmark.ts: personal-agent-benchmark（1），首页精选

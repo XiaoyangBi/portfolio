@@ -8,17 +8,20 @@
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PROFILE } from '@/content'
+import { PROFILE as zhProfile } from '@/content'
+import { EN_PROFILE } from '@/content/englishProfile'
+import { localize as t } from '@/content/language'
 import { useMeta } from '@/composables/useMeta'
 import { useSiteStore } from '@/stores/site'
 import CompanyLogo from '../components/CompanyLogo.vue'
 
+const PROFILE = computed(() => t(zhProfile, EN_PROFILE))
 const site = useSiteStore()
 const name = computed(() => site.settings.person_name || '')
 const contacts = computed(() => site.settings.contact_methods || [])
 
 useMeta({
-  title: () => `关于 · ${name.value || '作品集'}`,
+  title: () => `${t('关于', 'About')} · ${name.value}`,
   description: () => site.settings.bio || '',
 })
 </script>
@@ -33,14 +36,14 @@ useMeta({
     </header>
 
     <section v-if="site.settings.research_directions?.length" class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">01</span>关注</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">01</span>{{ t('关注', 'Interests') }}</h2>
       <ul class="cz-part__body cz-tags">
         <li v-for="item in site.settings.research_directions" :key="item">{{ item }}</li>
       </ul>
     </section>
 
     <section class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">02</span>经历</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">02</span>{{ t('经历', 'Experience') }}</h2>
       <ol class="cz-part__body cz-exp">
         <li v-for="item in PROFILE.experience" :key="item.org">
           <div class="cz-exp__logo"><CompanyLogo :logo="item.logo" /></div>
@@ -57,7 +60,7 @@ useMeta({
     </section>
 
     <section class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">03</span>教育</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">03</span>{{ t('教育', 'Education') }}</h2>
       <ol class="cz-part__body cz-rows">
         <li v-for="item in PROFILE.education" :key="item.degree">
           <strong>{{ item.school }}</strong><span>{{ item.degree }}</span><time class="cz-mono">{{ item.period }}</time>
@@ -66,7 +69,7 @@ useMeta({
     </section>
 
     <section class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">04</span>荣誉</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">04</span>{{ t('荣誉', 'Awards') }}</h2>
       <ol class="cz-part__body cz-rows">
         <li v-for="item in PROFILE.honors" :key="item.name">
           <strong>{{ item.name }}</strong><span>{{ item.note }}</span><time class="cz-mono">{{ item.year }}</time>
@@ -75,21 +78,21 @@ useMeta({
     </section>
 
     <section class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">05</span>其他</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">05</span>{{ t('其他', 'Skills') }}</h2>
       <ul class="cz-part__body cz-ticks">
         <li v-for="item in PROFILE.skills" :key="item">{{ item }}</li>
       </ul>
     </section>
 
     <section id="contact" class="cz-part">
-      <h2 class="cz-part__label"><span class="cz-mono">06</span>联系</h2>
+      <h2 class="cz-part__label"><span class="cz-mono">06</span>{{ t('联系', 'Contact') }}</h2>
       <div class="cz-part__body">
         <ul class="cz-links">
           <li v-for="item in contacts" :key="item.type">
             <a :href="item.url" :target="item.url.startsWith('http') ? '_blank' : undefined" rel="noopener"><span>{{ item.label }}</span><span class="cz-mono">{{ item.value }}</span>↗</a>
           </li>
           <li>
-            <a :href="PROFILE.resumeUrl" target="_blank" rel="noopener"><span>简历</span><span class="cz-mono">PDF</span>↗</a>
+            <a :href="PROFILE.resumeUrl" target="_blank" rel="noopener"><span>{{ t('简历', 'Résumé (Chinese PDF)') }}</span><span class="cz-mono">PDF</span>↗</a>
           </li>
         </ul>
         <p v-if="site.settings.location" class="cz-part__note">{{ site.settings.location }}</p>

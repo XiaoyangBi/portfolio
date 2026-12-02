@@ -7,9 +7,13 @@
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { BookOpen, Eye, Github, Mail, Phone } from 'lucide-vue-next'
-import { CONTACTS, type ContactLink } from '@/content'
+import { CONTACTS as zhContacts, type ContactLink } from '@/content'
+import { EN_CONTACTS } from '@/content/englishProfile'
+import { localize as t } from '@/content/language'
+
+const CONTACTS = computed(() => t(zhContacts, EN_CONTACTS))
 
 const icons = { mail: Mail, phone: Phone, github: Github, 'book-open': BookOpen, eye: Eye }
 const feedback = ref('')
@@ -20,9 +24,9 @@ function reset() { feedback.value = '' }
 async function copyValue(item: ContactLink) {
   try {
     await navigator.clipboard.writeText(item.value)
-    feedback.value = '已复制'
+    feedback.value = t('已复制', 'Copied')
   } catch {
-    feedback.value = `微信号 ${item.value}`
+    feedback.value = `${t('微信号', 'WeChat ID')} ${item.value}`
   }
   clearTimeout(timer)
   timer = setTimeout(reset, 2400)
@@ -32,7 +36,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <nav class="cz-contacts" aria-label="联系方式">
+  <nav class="cz-contacts" :aria-label="t('联系方式', 'Contact options')">
     <template v-for="item in CONTACTS" :key="item.type">
       <a
         v-if="item.href"
@@ -44,7 +48,7 @@ onBeforeUnmount(() => clearTimeout(timer))
         <component :is="icons[item.icon]" :size="16" aria-hidden="true" />
         <span>{{ item.label }}</span>
       </a>
-      <button v-else type="button" :title="`点击复制 ${item.value}`" @click="copyValue(item)">
+      <button v-else type="button" :title="`${t('点击复制', 'Copy')} ${item.value}`" @click="copyValue(item)">
         <component :is="icons[item.icon]" :size="16" aria-hidden="true" />
         <span>{{ feedback || item.label }}</span>
       </button>

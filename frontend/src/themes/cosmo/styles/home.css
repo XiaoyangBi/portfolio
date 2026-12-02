@@ -16,6 +16,8 @@
 
 .cz-hero {
   display: grid;
+  isolation: isolate;
+  background-color: var(--cz-paper);
   grid-template-columns: minmax(0, 1fr) minmax(0, 32%);
   grid-template-areas: "eyebrow horse" "title horse" "intro horse" "note note" "actions actions";
   column-gap: clamp(20px, 3vw, 48px);
@@ -46,6 +48,8 @@
   from { background-position-x: 0%; }
   to { background-position-x: 100%; }
 }
+:root[data-theme='dark'] .cz-hero__horse { filter: grayscale(1) contrast(7); mix-blend-mode: screen; opacity: .42; }
+:root[data-theme='dark'] .cz-exp__logo { background: #f2f4f6; }
 
 .cz-section { padding-top: clamp(56px, 9vh, 96px); scroll-margin-top: 96px; }
 .cz-section--contact { padding-top: clamp(64px, 10vh, 104px); padding-bottom: clamp(72px, 12vh, 128px); }
@@ -134,7 +138,7 @@
 .cz-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--cz-faint); }
 .cz-badge.is-demo { border-color: rgb(22 176 234 / 32%); color: var(--cz-brand); }
 .cz-badge.is-demo::before { background: var(--cz-brand); }
-.cz-badge.is-source { border-color: rgb(20 20 24 / 16%); color: var(--cz-ink-2); }
+.cz-badge.is-source { border-color: var(--cz-line-strong); color: var(--cz-ink-2); }
 .cz-badge.is-source::before { background: var(--cz-ink-2); }
 .cz-work__meta { display: flex; gap: 18px; color: var(--cz-faint); font-size: 12px; letter-spacing: 0.04em; white-space: nowrap; }
 .cz-work__arrow { color: var(--cz-faint); font-size: 18px; transform: translateX(-6px); opacity: 0; transition: transform 0.5s var(--cz-ease), opacity 0.4s; }
@@ -195,6 +199,7 @@
 }
 
 @media (max-width: 600px) {
+  :lang(en) .cz-hero__title { font-size: clamp(32px, 8vw, 46px); }
   .cz-exp__head { display: grid; justify-content: start; gap: 4px; }
   .cz-hero {
     grid-template-columns: minmax(0, 1fr) 34%;

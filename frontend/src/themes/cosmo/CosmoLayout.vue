@@ -7,13 +7,22 @@
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import { onBeforeUnmount, onMounted, watch } from 'vue'
+import { IS_STATIC } from '@/api/public'
+import { localize, portfolioLanguage } from '@/content/language'
 import './index'
 import CosmoHeader from './components/CosmoHeader.vue'
 import CosmoFooter from './components/CosmoFooter.vue'
 import { useSiteStore } from '@/stores/site'
 
 const site = useSiteStore()
+
+if (IS_STATIC) watch(portfolioLanguage, (language, previous) => {
+  document.documentElement.lang = language
+  const skip = document.querySelector<HTMLAnchorElement>('.skip-link')
+  if (skip) skip.textContent = localize('跳到正文', 'Skip to content')
+  if (previous) void site.load(true).catch(() => undefined)
+}, { immediate: true })
 
 onMounted(() => {
   document.documentElement.dataset.surface = 'cosmo'
@@ -29,7 +38,7 @@ onBeforeUnmount(() => {
     <CosmoHeader />
     <main id="main-content" class="cz-main">
       <RouterView v-slot="{ Component, route }">
-        <component :is="Component" :key="route.path" />
+        <component :is="Component" :key="route.path + portfolioLanguage" />
       </RouterView>
     </main>
     <CosmoFooter />

@@ -9,6 +9,7 @@
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
 <script setup lang="ts">
+import { localize as t } from '@/content/language'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { publicApi } from '@/api/public'
@@ -62,8 +63,8 @@ function pick(slug: string) {
 }
 
 useMeta({
-  title: () => `全部作品 · ${site.settings.person_name || '作品集'}`,
-  description: () => '按「问题 → 决策 → 贡献 → 证据」组织的 AI 产品作品索引。',
+  title: () => `${t('全部作品', 'All projects')} · ${site.settings.person_name || ''}`,
+  description: () => t('按「问题 → 决策 → 贡献 → 证据」组织的 AI 产品作品索引。', 'AI product case studies, from the initial problem to decisions, contributions and evidence.'),
 })
 </script>
 
@@ -71,13 +72,13 @@ useMeta({
   <div class="cz-doc cz-index-page">
     <header class="cz-doc__head">
       <p class="cz-eyebrow">INDEX · {{ String(all.length).padStart(2, '0') }}</p>
-      <h1 class="cz-heading">全部作品</h1>
+      <h1 class="cz-heading">{{ t('全部作品', 'All projects') }}</h1>
     </header>
 
-    <section v-if="launchpad.length" class="cz-launchpad" aria-label="开源与在线入口">
+    <section v-if="launchpad.length" class="cz-launchpad" :aria-label="t('开源与在线入口', 'Source code and live demos')">
       <div class="cz-launchpad__intro">
         <p class="cz-eyebrow">OPEN SOURCE · LIVE · DOWNLOAD</p>
-        <p class="cz-launchpad__lead">{{ counts.source }} 件已开源，{{ counts.demo }} 件已部署可直接访问，{{ counts.download }} 件提供源码包下载。</p>
+        <p class="cz-launchpad__lead">{{ t(`${counts.source} 件已开源，${counts.demo} 件已部署可直接访问，${counts.download} 件提供源码包下载。`, `Open source: ${counts.source} · Live demos: ${counts.demo} · Source downloads: ${counts.download}`) }}</p>
       </div>
       <ul class="cz-launchpad__grid">
         <li v-for="item in launchpad" :key="item.key">
@@ -98,13 +99,13 @@ useMeta({
       </ul>
     </section>
 
-    <nav v-if="filters.length > 1" class="cz-filters" aria-label="按分类筛选">
-      <button type="button" :class="{ 'is-on': !active }" @click="pick('')">全部<sup class="cz-mono">{{ all.length }}</sup></button>
+    <nav v-if="filters.length > 1" class="cz-filters" :aria-label="t('按分类筛选', 'Filter by category')">
+      <button type="button" :class="{ 'is-on': !active }" @click="pick('')">{{ t('全部', 'All') }}<sup class="cz-mono">{{ all.length }}</sup></button>
       <button v-for="item in filters" :key="item.slug" type="button" :class="{ 'is-on': active === item.slug }" @click="pick(item.slug)">
         {{ item.name }}<sup class="cz-mono">{{ item.count }}</sup>
       </button>
     </nav>
-    <p class="cz-filters__note">{{ current?.description || '按时间与重要程度排序。标注「简历项目」的作品，可与简历逐条对照。' }}</p>
+    <p class="cz-filters__note">{{ current?.description || t('按时间与重要程度排序。标注「简历项目」的作品，可与简历逐条对照。', 'Projects are ordered by date and relevance. The résumé label marks projects also listed on my CV.') }}</p>
 
     <WorkList :projects="shown" />
   </div>

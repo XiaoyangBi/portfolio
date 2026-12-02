@@ -10,6 +10,8 @@ import { ApiClientError } from './client'
 import { PROFILE, SITE, WORKS, WORK_CATEGORIES, assetUrl, type WorkMedia, type WorkSource } from '@/content'
 import type { Asset, Certificate, Project, ProjectSection, ResumeVersion, SiteData, TaxonomyItem } from '@/types'
 import type { Paginated } from './public'
+import { EN_SITE } from '@/content/englishProfile'
+import { localize, portfolioLanguage } from '@/content/language'
 
 const SHOW_DRAFTS = import.meta.env.VITE_SHOW_DRAFTS === '1'
 
@@ -35,7 +37,9 @@ const mediaAsset = (media: WorkMedia) => toAsset(media.src, { width: media.width
 /* ────────────────────────── 映射：作品 ────────────────────────── */
 
 function category(work: WorkSource): TaxonomyItem {
-  const item = WORK_CATEGORIES[work.category]
+  const chinese = WORK_CATEGORIES[work.category]
+  const english = EN_SITE.categories.find(item => item.slug === work.category)
+  const item = localize(chinese, english || chinese)
   return { uuid: work.category, slug: work.category, name: item.name, description: item.description }
 }
 
@@ -92,10 +96,14 @@ export function toProject(work: WorkSource): Project {
 const visible = () => WORKS.filter((work) => work.status === 'published' || (SHOW_DRAFTS && work.status === 'draft'))
 const notFound = (what: string) => Promise.reject(new ApiClientError(`${what}不存在`, 'NOT_FOUND', 404))
 
-function listProjects(params: Record<string, unknown>): Paginated<Project> {
+async function listProjects(params: Record<string, unknown>): Promise<Paginated<Project>> {
   const q = String(params.q || '').trim().toLowerCase()
   const tags = ([] as unknown[]).concat(params.tags ?? []).map(String)
   let items = visible()
+  if (portfolioLanguage.value === 'en') {
+    const { englishWork } = await import('@/content/englishWorks')
+    items = items.map(englishWork)
+  }
   if (params.featured) items = items.filter((work) => work.featured)
   if (params.category) items = items.filter((work) => work.category === params.category)
   if (tags.length) items = items.filter((work) => tags.every((tag) => work.tags.includes(tag)))
@@ -113,11 +121,16 @@ const RESUME: ResumeVersion = {
 const certificates = () => visible().flatMap(certificate)
 
 export const staticPublicApi = {
-  site: (_signal?: AbortSignal): Promise<SiteData> => Promise.resolve(SITE),
-  projects: (params: Record<string, unknown>, _signal?: AbortSignal) => Promise.resolve(listProjects(params)),
-  project: (uuid: string, _signal?: AbortSignal) => {
+  site: (_signal?: AbortSignal): Promise<SiteData> => Promise.resolve(localize(SITE, EN_SITE)),
+  projects: (params: Record<string, unknown>, _signal?: AbortSignal) => listProjects(params),
+  project: async (uuid: string, _signal?: AbortSignal) => {
     const work = visible().find((item) => item.slug === uuid)
-    return work ? Promise.resolve(toProject(work)) : notFound('作品')
+    if (!work) return notFound('作品')
+    if (portfolioLanguage.value === 'en') {
+      const { englishWork } = await import('@/content/englishWorks')
+      return toProject(englishWork(work))
+    }
+    return toProject(work)
   },
   resumes: (_signal?: AbortSignal) => Promise.resolve({ items: [RESUME] }),
   resume: (uuid: string, _signal?: AbortSignal) => (uuid === RESUME.uuid ? Promise.resolve(RESUME) : notFound('简历')),
